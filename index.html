@@ -1,0 +1,844 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+							<style>
+								body {
+									background-color: white; /* Ensure the iframe has a white background */
+								}
+
+								
+							</style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pigweed — Clinical Case</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+    color: #eee;
+    min-height: 100vh;
+    padding: 32px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Header ── */
+  .case-header-block {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(86,171,47,0.2);
+    border: 1px solid #56ab2f;
+    color: #a8e063;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .case-header-block h1 {
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    margin-bottom: 6px;
+  }
+  .case-header-block p {
+    color: #aaa;
+    font-size: 0.9rem;
+  }
+
+  /* ── Progress stepper ── */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .step-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700;
+    color: #666;
+    transition: all 0.4s;
+  }
+  .step-dot.done   { background: #56ab2f; border-color: #56ab2f; color: #1a1a2e; }
+  .step-dot.active { background: rgba(86,171,47,0.25); border-color: #a8e063; color: #a8e063; }
+  .step-line {
+    flex: 1; height: 2px;
+    background: rgba(255,255,255,0.1);
+    max-width: 60px;
+    transition: background 0.4s;
+  }
+  .step-line.done { background: #56ab2f; }
+
+  /* ── Patient snapshot card ── */
+  .patient-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 20px 24px;
+    max-width: 740px;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+  .patient-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .patient-icon { font-size: 2rem; }
+  .patient-top h3 { font-size: 1rem; color: #eee; }
+  .patient-top span { font-size: 0.78rem; color: #a8e063; }
+  .history-text {
+    font-size: 0.85rem; color: #ccc; line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .history-text strong { color: #eee; }
+  .vitals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+  }
+  .vital {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.82rem;
+  }
+  .vital .label { color: #777; font-size: 0.72rem; margin-bottom: 2px; }
+  .vital .value { font-weight: 600; }
+  .vital .value.abnormal { color: #ff6b6b; }
+  .vital .value.normal   { color: #a8e063; }
+
+  /* ── Lab results card (DP2) ── */
+  .lab-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(86,171,47,0.2);
+    border-radius: 16px;
+    padding: 18px 22px;
+    max-width: 740px;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+  .lab-card h3 { color: #a8e063; font-size: 0.95rem; margin-bottom: 12px; }
+
+  /* ── Decision panel ── */
+  .decision-panel {
+    max-width: 740px;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .dp-question {
+    font-size: 0.95rem;
+    color: #eee;
+    background: rgba(86,171,47,0.1);
+    border-left: 3px solid #56ab2f;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  /* ── Choice buttons ── */
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: #56ab2f;
+    background: rgba(86,171,47,0.1);
+    color: #eee;
+  }
+  .choice-btn:disabled { cursor: default; }
+  .choice-btn.correct {
+    border-color: #56ab2f;
+    background: rgba(86,171,47,0.2);
+    color: #a8e063;
+  }
+  .choice-btn.wrong {
+    border-color: #e74c3c;
+    background: rgba(231,76,60,0.1);
+    color: #e74c3c;
+  }
+  .choice-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+  /* ── Feedback ── */
+  .feedback {
+    display: none;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin-top: 4px;
+    margin-bottom: 8px;
+    animation: fadeIn 0.4s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct {
+    background: rgba(86,171,47,0.13);
+    color: #a8e063;
+    border-left: 3px solid #56ab2f;
+  }
+  .feedback.wrong {
+    background: rgba(231,76,60,0.1);
+    color: #ffaaaa;
+    border-left: 3px solid #e74c3c;
+  }
+
+  /* ── Countdown bar ── */
+  .countdown-bar-wrap {
+    display: none;
+    margin-top: 12px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50px;
+    height: 5px;
+    overflow: hidden;
+    max-width: 740px;
+    width: 100%;
+  }
+  .countdown-bar-wrap.show { display: block; }
+  .countdown-bar {
+    height: 100%;
+    width: 100%;
+    border-radius: 50px;
+    transition: width linear;
+  }
+  .countdown-bar.correct-bar { background: linear-gradient(90deg, #56ab2f, #a8e063); }
+  .countdown-bar.wrong-bar   { background: linear-gradient(90deg, #e74c3c, #ff8a80); }
+
+  /* ── Reading timer label ── */
+  .reading-label {
+    display: none;
+    font-size: 0.75rem;
+    color: #666;
+    margin-top: 6px;
+    text-align: right;
+    max-width: 740px;
+    width: 100%;
+  }
+  .reading-label.show { display: block; }
+
+  /* ── Continue button ── */
+  .btn-continue {
+    display: none;
+    margin-top: 16px;
+    background: linear-gradient(135deg, #56ab2f, #a8e063);
+    color: #1a1a2e;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 50px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: 'Segoe UI', sans-serif;
+    animation: fadeIn 0.5s ease;
+  }
+  .btn-continue:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(86,171,47,0.4);
+  }
+  .btn-continue.show { display: inline-block; }
+
+  /* ── Score block ── */
+  .score-block {
+    display: none;
+    text-align: center;
+    max-width: 560px;
+    width: 100%;
+    animation: fadeIn 0.6s ease;
+  }
+  .score-block.show { display: block; }
+  .score-ring {
+    background: linear-gradient(135deg, rgba(86,171,47,0.2), rgba(168,224,99,0.1));
+    border: 1px solid rgba(86,171,47,0.4);
+    border-radius: 20px;
+    padding: 32px 40px;
+    margin-bottom: 24px;
+  }
+  .score-ring .num {
+    font-size: 3.8rem;
+    font-weight: 800;
+    color: #a8e063;
+    line-height: 1;
+  }
+  .score-ring .s-label {
+    color: #aaa;
+    font-size: 0.88rem;
+    margin-top: 8px;
+  }
+  .score-ring .score-msg {
+    color: #ccc;
+    font-size: 0.88rem;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  /* ── Score breakdown ── */
+  .score-breakdown {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .score-pip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    color: #aaa;
+  }
+  .score-pip .pip-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .score-pip .pip-dot.correct { background: #56ab2f; }
+  .score-pip .pip-dot.wrong   { background: #e74c3c; }
+
+  /* ── Takeaway box ── */
+  .takeaway {
+    background: rgba(255,193,7,0.08);
+    border: 1px solid rgba(255,193,7,0.25);
+    border-radius: 14px;
+    padding: 20px 24px;
+    text-align: left;
+    margin-bottom: 24px;
+    font-size: 0.85rem;
+    color: #ccc;
+    line-height: 1.8;
+  }
+  .takeaway h4 {
+    color: #ffd54f;
+    margin-bottom: 10px;
+    font-size: 0.92rem;
+  }
+  .takeaway strong { color: #a8e063; }
+
+  /* ── Reset button ── */
+  .btn-reset {
+    background: linear-gradient(135deg, #56ab2f, #a8e063);
+    color: #1a1a2e;
+    border: none;
+    padding: 13px 32px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  .btn-reset:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(86,171,47,0.4);
+  }
+
+  /* ── Section visibility ── */
+  .dp-section { display: none; }
+  .dp-section.active { display: block; animation: fadeIn 0.5s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 520px) {
+    .vitals-grid { grid-template-columns: 1fr 1fr; }
+    .stepper { gap: 4px; }
+    .step-line { max-width: 28px; }
+    .score-ring { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+<div class="case-header-block">
+  <div class="badge">🏥 Clinical Decision Case</div>
+  <h1>Cedar Creek Ranch — Pigweed Toxicity</h1>
+  <p>Work through 3 clinical decisions. Read each feedback carefully before continuing.</p>
+</div>
+
+<!-- ══════════════════════════════════════
+     STEPPER
+══════════════════════════════════════ -->
+<div class="stepper">
+  <div class="step-dot active" id="sd1">1</div>
+  <div class="step-line"       id="sl1"></div>
+  <div class="step-dot"        id="sd2">2</div>
+  <div class="step-line"       id="sl2"></div>
+  <div class="step-dot"        id="sd3">3</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PATIENT SNAPSHOT — always visible
+══════════════════════════════════════ -->
+<div class="patient-card">
+  <div class="patient-top">
+    <div class="patient-icon">🐄</div>
+    <div>
+      <h3>Farm Call — Cedar Creek Ranch</h3>
+      <span>Beef cattle · 12-cow herd · Central Florida</span>
+    </div>
+  </div>
+  <p class="history-text">
+    <strong>History:</strong> Three animals down over 2 days.
+    Moved to new pasture <strong>8 days ago</strong>.
+    Dense stand of tall weedy plants with <strong>reddish stems</strong>
+    noted along fence line.
+  </p>
+  <div class="vitals-grid">
+    <div class="vital">
+      <div class="label">Temperature</div>
+      <div class="value normal">101.8 °F</div>
+    </div>
+    <div class="vital">
+      <div class="label">Heart Rate</div>
+      <div class="value normal">72 bpm</div>
+    </div>
+    <div class="vital">
+      <div class="label">Resp. Rate</div>
+      <div class="value normal">24 bpm</div>
+    </div>
+    <div class="vital">
+      <div class="label">Mucous Membranes</div>
+      <div class="value normal">Pink, moist</div>
+    </div>
+    <div class="vital">
+      <div class="label">Gait</div>
+      <div class="value abnormal">Hind limb weakness</div>
+    </div>
+    <div class="vital">
+      <div class="label">Posture</div>
+      <div class="value abnormal">Reluctant to rise</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     DECISION POINT 1
+══════════════════════════════════════ -->
+<div class="dp-section active" id="dp1">
+  <div class="decision-panel">
+    <div class="dp-question">
+      🔴 <strong>Decision Point 1 of 3</strong> — What is your <em>first</em> priority?
+    </div>
+
+    <button class="choice-btn" id="dp1-a" onclick="choose(1,'a')">
+      <span class="choice-icon">🩸</span>
+      Collect blood for CBC / Chemistry panel immediately
+    </button>
+    <button class="choice-btn" id="dp1-b" onclick="choose(1,'b')">
+      <span class="choice-icon">🚪</span>
+      Remove cattle from the pasture immediately
+    </button>
+    <button class="choice-btn" id="dp1-c" onclick="choose(1,'c')">
+      <span class="choice-icon">💉</span>
+      Administer calcium gluconate empirically
+    </button>
+
+    <div class="feedback"          id="fb1"></div>
+    <div class="countdown-bar-wrap" id="cw1">
+      <div class="countdown-bar"   id="cb1"></div>
+    </div>
+    <div class="reading-label" id="rl1">Reading time — continue button appears shortly…</div>
+    <button class="btn-continue" id="cont1" onclick="advance(1)">
+      Continue to Decision 2 →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     DECISION POINT 2
+══════════════════════════════════════ -->
+<div class="dp-section" id="dp2">
+
+  <div class="lab-card">
+    <h3>📋 Bloodwork Results — Now Available</h3>
+    <div class="vitals-grid">
+      <div class="vital">
+        <div class="label">BUN</div>
+        <div class="value abnormal">68 mg/dL ↑</div>
+      </div>
+      <div class="vital">
+        <div class="label">Creatinine</div>
+        <div class="value abnormal">4.2 mg/dL ↑</div>
+      </div>
+      <div class="vital">
+        <div class="label">Calcium</div>
+        <div class="value abnormal">7.1 mg/dL ↓</div>
+      </div>
+      <div class="vital">
+        <div class="label">Urinalysis</div>
+        <div class="value abnormal">3+ protein, casts</div>
+      </div>
+      <div class="vital">
+        <div class="label">PCV</div>
+        <div class="value normal">34%</div>
+      </div>
+      <div class="vital">
+        <div class="label">Blood Color</div>
+        <div class="value normal">Normal red</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="decision-panel">
+    <div class="dp-question">
+      🔴 <strong>Decision Point 2 of 3</strong> — Interpret the bloodwork. What is your diagnosis?
+    </div>
+
+    <button class="choice-btn" id="dp2-a" onclick="choose(2,'a')">
+      <span class="choice-icon">🌱</span>
+      Grass tetany (hypomagnesemia)
+    </button>
+    <button class="choice-btn" id="dp2-b" onclick="choose(2,'b')">
+      <span class="choice-icon">🌿</span>
+      Pigweed nephrotoxicity — perirenal edema syndrome
+    </button>
+    <button class="choice-btn" id="dp2-c" onclick="choose(2,'c')">
+      <span class="choice-icon">🦠</span>
+      Leptospirosis
+    </button>
+
+    <div class="feedback"          id="fb2"></div>
+    <div class="countdown-bar-wrap" id="cw2">
+      <div class="countdown-bar"   id="cb2"></div>
+    </div>
+    <div class="reading-label" id="rl2">Reading time — continue button appears shortly…</div>
+    <button class="btn-continue" id="cont2" onclick="advance(2)">
+      Continue to Decision 3 →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     DECISION POINT 3
+══════════════════════════════════════ -->
+<div class="dp-section" id="dp3">
+  <div class="decision-panel">
+    <div class="dp-question">
+      🔴 <strong>Decision Point 3 of 3</strong> — Build your treatment plan. What do you prioritize?
+    </div>
+
+    <button class="choice-btn" id="dp3-a" onclick="choose(3,'a')">
+      <span class="choice-icon">💊</span>
+      Start antibiotics — rule out infectious cause first
+    </button>
+    <button class="choice-btn" id="dp3-b" onclick="choose(3,'b')">
+      <span class="choice-icon">💧</span>
+      IV fluid diuresis + calcium gluconate + NSAIDs + producer counseling
+    </button>
+    <button class="choice-btn" id="dp3-c" onclick="choose(3,'c')">
+      <span class="choice-icon">⏳</span>
+      Monitor for 24 hours before initiating treatment
+    </button>
+
+    <div class="feedback"          id="fb3"></div>
+    <div class="countdown-bar-wrap" id="cw3">
+      <div class="countdown-bar"   id="cb3"></div>
+    </div>
+    <div class="reading-label" id="rl3">Reading time — continue button appears shortly…</div>
+    <button class="btn-continue" id="cont3" onclick="advance(3)">
+      See your results →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCORE / COMPLETION
+══════════════════════════════════════ -->
+<div class="score-block" id="score-block">
+
+  <div class="score-ring">
+    <div class="num" id="score-num">–</div>
+    <div class="s-label">correct decisions out of 3</div>
+    <div class="score-msg" id="score-msg"></div>
+  </div>
+
+  <div class="score-breakdown" id="score-breakdown"></div>
+
+  <div class="takeaway">
+    <h4>📌 Key Takeaways from This Case</h4>
+    <strong>Step 1 — Always:</strong> Remove animals from the toxic source before anything else. Ongoing ingestion undermines every treatment you provide.<br/><br/>
+    <strong>Diagnosis:</strong> Azotemia + hypocalcemia + proteinuria + granular casts, in cattle on a new pasture for 5–10 days = perirenal edema syndrome until proven otherwise.<br/><br/>
+    <strong>Treatment:</strong> IV fluid diuresis to support renal perfusion · Calcium gluconate for hypocalcemia · NSAIDs for inflammation · Honest, early producer communication.<br/><br/>
+    <strong>Prognosis:</strong> Guarded to poor — renal damage is already advanced by the time clinical signs appear. Early intervention improves odds.
+  </div>
+
+  <button class="btn-reset" onclick="resetCase()">↩ Try the case again</button>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+  /* ── Constants ── */
+  const CORRECT_ANSWERS = { 1: 'b', 2: 'b', 3: 'b' };
+  const DELAY_CORRECT   = 5000;   // ms before Continue appears on a correct answer
+  const DELAY_WRONG     = 7000;   // ms before Continue appears on a wrong answer
+
+  /* ── State ── */
+  let scores = { 1: null, 2: null, 3: null };
+
+  /* ── Feedback text ── */
+  const FEEDBACK = {
+    1: {
+      a: {
+        type: 'wrong',
+        text: '❌ Good instinct on diagnostics — but source removal must come first. Animals continue ingesting the toxin while you draw blood. Remove them from the pasture, then collect your samples.'
+      },
+      b: {
+        type: 'correct',
+        text: '✅ Correct. Source removal is always Step 1 in any plant toxicity case. Ongoing ingestion will directly undermine any treatment you provide — you cannot out-treat continued exposure.'
+      },
+      c: {
+        type: 'wrong',
+        text: '❌ Empirical treatment before a working diagnosis can mask your clinical picture. More importantly, the pasture is still exposing these animals to the toxin. Establish your cause and remove the source first.'
+      }
+    },
+    2: {
+      a: {
+        type: 'wrong',
+        text: '❌ Calcium is low here, but grass tetany does not cause renal involvement. The markedly elevated BUN and creatinine, combined with proteinuria and granular casts, clearly indicate renal pathology beyond a simple mineral imbalance.'
+      },
+      b: {
+        type: 'correct',
+        text: '✅ Correct. Azotemia + hypocalcemia + proteinuria + granular casts, in cattle moved to a new pasture 8 days ago — this is the classic presentation of Pigweed (Amaranthus spp.) perirenal edema syndrome. The normal blood color rules out the nitrate pathway.'
+      },
+      c: {
+        type: 'wrong',
+        text: '❌ Leptospirosis can cause acute renal failure, but you would expect fever, hemoglobinuria, and icterus. The lab pattern here combined with the 8-day pasture history and absence of those signs points specifically to Pigweed nephrotoxicity.'
+      }
+    },
+    3: {
+      a: {
+        type: 'wrong',
+        text: '❌ You already have a diagnosis — Pigweed nephrotoxicity is not an infectious disease. Antibiotics are not indicated and initiating them delays the targeted treatment your patients actually need.'
+      },
+      b: {
+        type: 'correct',
+        text: '✅ Correct. IV fluid diuresis supports renal perfusion and helps flush accumulated toxins. Calcium gluconate directly addresses hypocalcemia. NSAIDs help manage renal inflammation. Early and honest producer communication is essential so the owner can make informed decisions about prognosis and the remaining herd.'
+      },
+      c: {
+        type: 'wrong',
+        text: '❌ By the time clinical signs appear, renal damage is already advanced. A 24-hour monitoring window without treatment significantly worsens the prognosis for affected animals. Intervene now.'
+      }
+    }
+  };
+
+  const SCORE_MESSAGES = {
+    3: 'Outstanding — every decision was optimal. This herd is in good hands.',
+    2: 'Good work. Review the decision you missed — the reasoning is in the feedback above.',
+    1: 'You caught one key step. Re-read each feedback box carefully, then try again.',
+    0: "Tough case. Work through each feedback explanation carefully before your next attempt."
+  };
+
+  const DECISION_LABELS = {
+    1: 'First priority — remove from pasture',
+    2: 'Diagnosis — perirenal edema syndrome',
+    3: 'Treatment — fluids + Ca + NSAIDs + counseling'
+  };
+
+  /* ── Core choice handler ── */
+  function choose(dp, choice) {
+    if (scores[dp] !== null) return; // already answered
+
+    // Disable all buttons for this decision point
+    const letters  = ['a', 'b', 'c'];
+    const buttons  = letters.map(l => document.getElementById('dp' + dp + '-' + l));
+    buttons.forEach(b => { b.disabled = true; });
+
+    const correctLetter = CORRECT_ANSWERS[dp];
+    const isCorrect     = choice === correctLetter;
+
+    // Highlight correct + chosen
+    buttons[letters.indexOf(correctLetter)].classList.add('correct');
+    if (!isCorrect) {
+      buttons[letters.indexOf(choice)].classList.add('wrong');
+    }
+    scores[dp] = isCorrect ? 1 : 0;
+
+    // Show feedback text
+    const fd   = FEEDBACK[dp][choice];
+    const fbEl = document.getElementById('fb' + dp);
+    fbEl.className   = 'feedback show ' + fd.type;
+    fbEl.textContent = fd.text;
+
+    // Scroll feedback smoothly into view
+    setTimeout(() => {
+      fbEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 120);
+
+    // Show reading label
+    const rl = document.getElementById('rl' + dp);
+    rl.classList.add('show');
+
+    // Start countdown bar
+    const delay   = isCorrect ? DELAY_CORRECT : DELAY_WRONG;
+    const barWrap = document.getElementById('cw' + dp);
+    const bar     = document.getElementById('cb' + dp);
+
+    bar.className        = 'countdown-bar ' + (isCorrect ? 'correct-bar' : 'wrong-bar');
+    bar.style.transition = 'none';
+    bar.style.width      = '100%';
+    barWrap.classList.add('show');
+
+    // Force reflow then animate
+    bar.getBoundingClientRect();
+    bar.style.transition = 'width ' + (delay / 1000) + 's linear';
+    bar.style.width      = '0%';
+
+    // After delay: hide bar + label, reveal Continue button
+    setTimeout(() => {
+      barWrap.classList.remove('show');
+      rl.classList.remove('show');
+      const cont = document.getElementById('cont' + dp);
+      cont.classList.add('show');
+      setTimeout(() => {
+        cont.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 80);
+    }, delay);
+  }
+
+  /* ── Advance to next decision or results ── */
+  function advance(dp) {
+    // Mark stepper dot done
+    const dot = document.getElementById('sd' + dp);
+    dot.classList.remove('active');
+    dot.classList.add('done');
+    dot.textContent = '✓';
+
+    // Hide current section
+    document.getElementById('dp' + dp).classList.remove('active');
+
+    if (dp < 3) {
+      document.getElementById('sl' + dp).classList.add('done');
+      const nextDot = document.getElementById('sd' + (dp + 1));
+      nextDot.classList.add('active');
+      document.getElementById('dp' + (dp + 1)).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      showResults();
+    }
+  }
+
+  /* ── Build and show results screen ── */
+  function showResults() {
+    const total = scores[1] + scores[2] + scores[3];
+    document.getElementById('score-num').textContent = total + ' / 3';
+    document.getElementById('score-msg').textContent = SCORE_MESSAGES[total];
+
+    // Build per-decision breakdown pills
+    const bd = document.getElementById('score-breakdown');
+    bd.innerHTML = '';
+    [1, 2, 3].forEach(dp => {
+      const pip = document.createElement('div');
+      pip.className = 'score-pip';
+      pip.innerHTML =
+        '<div class="pip-dot ' + (scores[dp] ? 'correct' : 'wrong') + '"></div>' +
+        '<span>DP' + dp + ': ' + DECISION_LABELS[dp] + '</span>';
+      bd.appendChild(pip);
+    });
+
+    document.getElementById('score-block').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ── Full reset ── */
+  function resetCase() {
+    scores = { 1: null, 2: null, 3: null };
+
+    // Stepper
+    ['1', '2', '3'].forEach(n => {
+      const dot = document.getElementById('sd' + n);
+      dot.classList.remove('done', 'active');
+      dot.textContent = n;
+    });
+    document.getElementById('sd1').classList.add('active');
+    document.querySelectorAll('.step-line').forEach(l => l.classList.remove('done'));
+
+    // Each decision point
+    ['1', '2', '3'].forEach(dp => {
+      // Buttons
+      ['a', 'b', 'c'].forEach(l => {
+        const b = document.getElementById('dp' + dp + '-' + l);
+        b.classList.remove('correct', 'wrong');
+        b.disabled = false;
+      });
+
+      // Feedback
+      const fb = document.getElementById('fb' + dp);
+      fb.className   = 'feedback';
+      fb.textContent = '';
+
+      // Countdown bar
+      const bar = document.getElementById('cb' + dp);
+      bar.style.transition = 'none';
+      bar.style.width      = '100%';
+      document.getElementById('cw' + dp).classList.remove('show');
+
+      // Reading label
+      document.getElementById('rl' + dp).classList.remove('show');
+
+      // Continue button
+      document.getElementById('cont' + dp).classList.remove('show');
+    });
+
+    // Sections
+    document.querySelectorAll('.dp-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('dp1').classList.add('active');
+
+    // Score block
+    document.getElementById('score-block').classList.remove('show');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
+
+							<script>
+                            	
+							</script>
+                        </body>
+                        </html>
+                    
